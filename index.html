@@ -40,7 +40,7 @@
 
         .container {
             width: 100%;
-            max-width: 800px;
+            max-width: 900px; /* Sedikit diperlebar agar muat 4 kolom */
             background: var(--white);
             border-radius: 24px;
             box-shadow: var(--shadow);
@@ -175,11 +175,11 @@
             transition: width 1.5s ease-in-out;
         }
 
-        /* Summary Cards */
+        /* Summary Cards - Updated for 4 columns */
         .summary-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
+            grid-template-columns: repeat(4, 1fr); /* Diubah jadi 4 kolom */
+            gap: 15px;
             margin-bottom: 30px;
         }
 
@@ -187,11 +187,15 @@
             background: white;
             border: 1px solid #eee;
             border-radius: var(--radius);
-            padding: 20px;
+            padding: 15px;
             text-align: center;
             box-shadow: 0 5px 20px rgba(0,0,0,0.03);
             position: relative;
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
         }
 
         .card-icon {
@@ -199,23 +203,25 @@
             color: var(--primary);
             margin-bottom: 10px;
             background: #ebf5fb;
-            width: 50px;
-            height: 50px;
-            line-height: 50px;
+            width: 45px;
+            height: 45px;
+            line-height: 45px;
             border-radius: 50%;
-            margin: 0 auto 10px auto;
         }
 
         .card h3 {
-            font-size: 13px;
+            font-size: 12px;
             color: var(--text-gray);
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.5px;
             margin-bottom: 5px;
+            min-height: 30px; /* Agar tinggi judul seragam */
+            display: flex;
+            align-items: center;
         }
 
         .card .value {
-            font-size: 18px;
+            font-size: 16px;
             font-weight: 700;
             color: var(--text-dark);
         }
@@ -237,7 +243,7 @@
 
         /* Size Comparison */
         .baby-size-box {
-            background: #fff9db; /* Soft Yellowish */
+            background: #fff9db;
             border: 2px dashed #f1c40f;
             border-radius: var(--radius);
             padding: 20px;
@@ -321,9 +327,13 @@
         }
 
         /* Responsive */
+        @media (max-width: 900px) {
+            .summary-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        
         @media (max-width: 768px) {
             .container { padding: 25px; }
-            .summary-grid { grid-template-columns: 1fr; }
+            .summary-grid { grid-template-columns: 1fr; } /* Balik ke 1 kolom di HP kecil atau bisa 2 */
             .advice-section { grid-template-columns: 1fr; }
             .info-box.tips { grid-column: span 1; }
             header h1 { font-size: 24px; }
@@ -379,6 +389,11 @@
                     <h3>Fase Saat Ini</h3>
                     <div class="value" id="trimester">-</div>
                 </div>
+                <div class="card">
+                    <div class="card-icon"><i class="fas fa-ruler-vertical"></i></div>
+                    <h3>Estimasi Tinggi Rahim</h3>
+                    <div class="value" id="fundalHeight">-</div>
+                </div>
             </div>
 
             <div class="baby-size-box">
@@ -409,7 +424,7 @@
             </div>
 
             <div class="disclaimer">
-                <p><strong>Disclaimer:</strong> Alat ini hanya sebagai panduan informasi umum. Perhitungan didasarkan pada rumus Naegele standar (siklus 28 hari). Selalu konsultasikan kondisi kesehatan Anda dengan Dokter Kandungan atau Bidan secara rutin.</p>
+                <p><strong>Disclaimer:</strong> Alat ini hanya sebagai panduan informasi umum. Perhitungan didasarkan pada rumus Naegele standar (siklus 28 hari) dan standar TFU (Tinggi Fundus Uteri). Selalu konsultasikan kondisi kesehatan Anda dengan Dokter Kandungan atau Bidan secara rutin.</p>
             </div>
         </div>
     </div>
@@ -627,15 +642,35 @@
             document.getElementById('gestationalAge').innerText = `${weeks} Minggu ${days} Hari`;
             document.getElementById('dueDate').innerText = formattedDueDate;
 
-            // Tentukan Trimester & Bulan
+            // Tentukan Trimester
             let trimester = "";
             let monthIndex = 1;
 
-            if (weeks < 14) trimester = "Trimester 1 (Pembentukan)";
-            else if (weeks < 28) trimester = "Trimester 2 (Perkembangan)";
-            else trimester = "Trimester 3 (Pematangan)";
+            if (weeks < 14) trimester = "Trimester 1";
+            else if (weeks < 28) trimester = "Trimester 2";
+            else trimester = "Trimester 3";
             
             document.getElementById('trimester').innerText = trimester;
+
+            // BARU: Hitung Estimasi Tinggi Rahim (TFU - Tinggi Fundus Uteri)
+            let tfuText = "-";
+            if (weeks < 12) {
+                tfuText = "Belum teraba";
+            } else if (weeks < 16) {
+                tfuText = "1-2 jari diatas Simfisis";
+            } else if (weeks < 20) {
+                tfuText = "Pertengahan Simfisis-Pusar";
+            } else if (weeks < 24) {
+                tfuText = "Sejajar Pusar (20-24cm)";
+            } else if (weeks < 28) {
+                tfuText = "Diatas Pusar (24-28cm)";
+            } else if (weeks < 36) {
+                tfuText = `Pertengahan Pusar-Px (${weeks}cm)`;
+            } else {
+                tfuText = "~36cm (Turun masuk panggul)";
+            }
+            document.getElementById('fundalHeight').innerText = tfuText;
+
 
             // Logika Bulan (1-9) untuk Data
             if (weeks < 4) monthIndex = 1;
